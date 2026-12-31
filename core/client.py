@@ -81,7 +81,11 @@ class NanoBananaClient:
         except Exception:
             body = {}
 
+        if not isinstance(body, dict):
+            body = {}
         error_obj = body.get("error", {})
+        if not isinstance(error_obj, dict):
+            error_obj = {}
         code = error_obj.get("code", f"http_{status}")
         message = (
             error_obj.get("message") or body.get("detail") or response.text or f"HTTP {status}"
