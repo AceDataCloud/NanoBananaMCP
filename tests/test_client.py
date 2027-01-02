@@ -2,10 +2,24 @@
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import httpx
 import pytest
 
 from core.client import NanoBananaClient
 from core.exceptions import NanoBananaAPIError
+
+
+@pytest.mark.parametrize("body", ["null", '["unavailable"]', '{"error": "unavailable"}'])
+def test_unstructured_error_preserves_http_status(body: str) -> None:
+    client = NanoBananaClient(api_token="test-token", base_url="https://api.test.com")
+    response = httpx.Response(503, text=body)
+
+    with pytest.raises(NanoBananaAPIError) as exc_info:
+        client._handle_error_response(response)
+
+    assert exc_info.value.code == "http_503"
+    assert exc_info.value.status_code == 503
+    assert exc_info.value.message == response.text
 
 
 def test_with_async_callback_injects_default_callback() -> None:
